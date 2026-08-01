@@ -1,0 +1,10 @@
+flask
+requests
+werkzeug
+face_recognition
+opencv-python
+numpy
+flask-limiter
+pyotp
+qrcode
+python-dotenv

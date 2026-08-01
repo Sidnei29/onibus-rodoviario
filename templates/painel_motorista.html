@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel do Motorista</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #f39c12;
+            text-align: center;
+        }
+        .card {
+            background: #16213e;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px auto;
+            max-width: 500px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #aaa;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border-radius: 5px;
+            border: 1px solid #444;
+            background: #0f172a;
+            color: #eee;
+            box-sizing: border-box;
+        }
+        button {
+            margin-top: 15px;
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background: #f39c12;
+            color: #1a1a2e;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #e67e22;
+        }
+        .status-box {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        .status-aguardando { background: #27632a; }
+        .status-alerta_retorno { background: #a15c00; }
+        .status-tempo_esgotado { background: #7a1f1f; }
+        .status-onibus_ainda_nao_chegou { background: #333; }
+
+        .passageiro-fora {
+            background: #7a1f1f;
+            padding: 8px 12px;
+            border-radius: 5px;
+            margin-top: 8px;
+        }
+        .vazio {
+            color: #4caf50;
+            font-weight: bold;
+        }
+        .erro {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🚌 Painel do Motorista</h1>
+
+    <div class="card">
+        <label>ID da Viagem</label>
+        <input type="number" id="viagem_id" value="1">
+
+        <label>ID da Parada</label>
+        <input type="number" id="parada_id" value="1">
+
+        <button onclick="marcarChegada()">📍 Marcar Chegada na Parada</button>
+        <button onclick="atualizarTudo()">🔄 Atualizar Status</button>
+    </div>
+
+    <div class="card">
+        <h3>⏱️ Status da Parada</h3>
+        <div id="status_parada" class="status-box status-onibus_ainda_nao_chegou">
+            Clique em "Atualizar Status" para consultar.
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>🚶 Passageiros fora do ônibus</h3>
+        <div id="passageiros_fora">Clique em "Atualizar Status" para consultar.</div>
+    </div>
+
+    <script>
+        const BASE_URL = "http://127.0.0.1:5000";
+
+        async function marcarChegada() {
+            const paradaId = document.getElementById("parada_id").value;
+            try {
+                const resp = await fetch(`${BASE_URL}/parada/${paradaId}/chegada`, { method: "POST" });
+                const dados = await resp.json();
+                alert(dados.mensagem || dados.erro);
+                atualizarTudo();
+            } catch (e) {
+                alert("Erro ao marcar chegada: " + e.message);
+            }
+        }
+
+        async function atualizarStatusParada() {
+            const paradaId = document.getElementById("parada_id").value;
+            const box = document.getElementById("status_parada");
+
+            try {
+                const resp = await fetch(`${BASE_URL}/parada/${paradaId}/status`);
+                const dados = await resp.json();
+
+                if (dados.erro) {
+                    box.className = "status-box erro";
+                    box.innerText = dados.erro;
+                    return;
+                }
+
+                box.className = "status-box status-" + dados.status;
+
+                let texto = `Local: ${dados.local} | Duração: ${dados.duracao_minutos} min\n`;
+
+                if (dados.status === "onibus_ainda_nao_chegou") {
+                    texto += "🚌 O ônibus ainda não chegou nesta parada.";
+                } else if (dados.status === "aguardando") {
+                    texto += `✅ Tempo restante: ${dados.tempo_restante_minutos} minutos`;
+                } else if (dados.status === "alerta_retorno") {
+                    texto += `⚠️ ATENÇÃO: faltam ${dados.tempo_restante_minutos} minutos! Avise os passageiros.`;
+                } else if (dados.status === "tempo_esgotado") {
+                    texto += "🔴 TEMPO ESGOTADO! A viagem já deveria ter retomado.";
+                }
+
+                box.innerText = texto;
+            } catch (e) {
+                box.className = "status-box erro";
+                box.innerText = "Erro ao consultar status: " + e.message;
+            }
+        }
+
+        async function atualizarPassageirosFora() {
+            const viagemId = document.getElementById("viagem_id").value;
+            const paradaId = document.getElementById("parada_id").value;
+            const div = document.getElementById("passageiros_fora");
+
+            try {
+                const resp = await fetch(`${BASE_URL}/viagem/${viagemId}/parada/${paradaId}/fora`);
+                const dados = await resp.json();
+
+                const lista = dados.passageiros_fora_do_onibus || [];
+
+                if (lista.length === 0) {
+                    div.innerHTML = '<span class="vazio">✅ Todos os passageiros estão a bordo!</span>';
+                } else {
+                    div.innerHTML = lista.map(id =>
+                        `<div class="passageiro-fora">🔴 Passageiro ID: ${id} — ainda não retornou</div>`
+                    ).join("");
+                }
+            } catch (e) {
+                div.innerHTML = `<span class="erro">Erro: ${e.message}</span>`;
+            }
+        }
+
+        function atualizarTudo() {
+            atualizarStatusParada();
+            atualizarPassageirosFora();
+        }
+    </script>
+</body>
+</html>

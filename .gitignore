@@ -1,0 +1,23 @@
+# Ambiente virtual Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Variáveis de ambiente (segredos)
+.env
+
+# Banco de dados local (dados de viagens, motoristas, senhas com hash)
+database/onibus.db
+
+# Fotos de referência dos passageiros (dados biométricos sensíveis - LGPD)
+usuarios/*.jpg
+usuarios/*.jpeg
+usuarios/*.png
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+
+# PyCharm
+.idea/
