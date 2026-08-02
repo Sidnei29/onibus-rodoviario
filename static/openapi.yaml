@@ -1,0 +1,623 @@
+openapi: "3.0.3"
+info:
+  title: Sistema Ônibus Rodoviário — API
+  description: |
+    API de monitoramento de passageiros para transporte rodoviário interestadual.
+    Controla viagens, paradas, embarque/desembarque por reconhecimento facial e autenticação do motorista com 2FA.
+
+    ## Autenticação
+    O painel do motorista exige login via `POST /login` (formulário HTML).
+    A API REST do motorista usa `POST /motorista/login` que retorna sessão via cookie.
+
+    ## Rate Limiting
+    Rotas sensíveis têm limite por IP:
+    - `/login`, `/motorista/login`: 5 req/min
+    - `/autenticar`: 5 req/min
+    - `/passageiro/cadastrar`: 10 req/hora
+    - `/motorista/cadastrar`: 3 req/hora
+  version: "1.0.0"
+  contact:
+    name: Sistema Ônibus Rodoviário
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Desenvolvimento local
+
+tags:
+  - name: Autenticação
+    description: Login e gestão de sessão do motorista
+  - name: Passageiros
+    description: Cadastro e consulta de passageiros
+  - name: Viagens
+    description: Criação e consulta de viagens e paradas
+  - name: Embarque
+    description: Reconhecimento facial e controle de embarque/desembarque
+  - name: Paradas
+    description: Controle de chegada e status das paradas
+
+paths:
+
+  # ── AUTENTICAÇÃO ──────────────────────────────────────────────
+
+  /motorista/cadastrar:
+    post:
+      tags: [Autenticação]
+      summary: Cadastrar motorista
+      description: Cria um novo motorista e retorna QR Code para configurar o 2FA.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nome, usuario, senha]
+              properties:
+                nome:
+                  type: string
+                  example: "João Silva"
+                usuario:
+                  type: string
+                  example: "joao.silva"
+                senha:
+                  type: string
+                  example: "MinhaSenh@Segura123"
+      responses:
+        "201":
+          description: Motorista cadastrado — retorna QR Code base64
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  motorista_id:
+                    type: integer
+                    example: 1
+                  mensagem:
+                    type: string
+                  qrcode_base64:
+                    type: string
+                    description: Imagem PNG em base64 para escanear no app autenticador
+                  totp_secret_manual:
+                    type: string
+                    description: Chave manual caso não consiga escanear o QR
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /motorista/confirmar-2fa:
+    post:
+      tags: [Autenticação]
+      summary: Confirmar ativação do 2FA
+      description: O motorista digita o primeiro código gerado pelo app autenticador para confirmar a configuração.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [usuario, codigo]
+              properties:
+                usuario:
+                  type: string
+                  example: "joao.silva"
+                codigo:
+                  type: string
+                  example: "123456"
+      responses:
+        "200":
+          description: 2FA ativado com sucesso
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /motorista/login:
+    post:
+      tags: [Autenticação]
+      summary: Login do motorista via API (JSON)
+      description: |
+        Autentica com usuário, senha e código 2FA. Retorna mensagem de sucesso e popula sessão via cookie.
+        Use `POST /login` para o login pelo formulário HTML do painel.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [usuario, senha, codigo]
+              properties:
+                usuario:
+                  type: string
+                  example: "demo"
+                senha:
+                  type: string
+                  example: "demo123"
+                codigo:
+                  type: string
+                  example: "123456"
+                  description: Código TOTP de 6 dígitos do app autenticador
+      responses:
+        "200":
+          description: Login realizado — sessão ativa via cookie
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Login realizado com sucesso. Bem-vindo, Demo!"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: 2FA não configurado para este usuário
+
+  /health:
+    get:
+      tags: [Autenticação]
+      summary: Health check
+      description: |
+        Verifica se o sistema está operacional. Usado pelo Render, Railway e ferramentas de monitoramento.
+        Retorna `200 ok` se tudo estiver funcionando, `503 degraded` se o banco estiver inacessível.
+      responses:
+        "200":
+          description: Sistema operacional
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ok"
+                  banco:
+                    type: string
+                    example: "ok"
+                  versao:
+                    type: string
+                    example: "1.0.0"
+        "503":
+          description: Sistema degradado (banco inacessível)
+
+  /logout:
+    get:
+      tags: [Autenticação]
+      summary: Encerrar sessão
+      description: Invalida a sessão ativa e redireciona para a página de login.
+      responses:
+        "302":
+          description: Redirecionamento para /
+
+  # ── PASSAGEIROS ───────────────────────────────────────────────
+
+  /passageiro/cadastrar:
+    post:
+      tags: [Passageiros]
+      summary: Cadastrar passageiro
+      description: |
+        Cadastra um novo passageiro com foto de referência para reconhecimento facial.
+        A foto deve ser uma imagem nítida do rosto, em formato JPG ou PNG.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [nome, cpf, foto]
+              properties:
+                nome:
+                  type: string
+                  maxLength: 120
+                  example: "Maria Silva"
+                cpf:
+                  type: string
+                  description: CPF com ou sem formatação (pontos e traço)
+                  example: "529.982.247-25"
+                telefone:
+                  type: string
+                  maxLength: 20
+                  example: "(11) 98765-4321"
+                foto:
+                  type: string
+                  format: binary
+                  description: Foto do rosto do passageiro (JPG ou PNG)
+      responses:
+        "201":
+          description: Passageiro cadastrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  passageiro_id:
+                    type: integer
+                    example: 1
+                  mensagem:
+                    type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+
+  /passageiro/listar:
+    get:
+      tags: [Passageiros]
+      summary: Listar passageiros
+      description: Retorna todos os passageiros cadastrados (sem foto).
+      responses:
+        "200":
+          description: Lista de passageiros
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Passageiro"
+
+  # ── VIAGENS ───────────────────────────────────────────────────
+
+  /viagem:
+    post:
+      tags: [Viagens]
+      summary: Criar viagem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [origem, destino, data_hora_saida]
+              properties:
+                origem:
+                  type: string
+                  example: "São Paulo - Terminal Tietê"
+                destino:
+                  type: string
+                  example: "Campo Grande - MS"
+                data_hora_saida:
+                  type: string
+                  example: "2026-08-10 08:00:00"
+      responses:
+        "201":
+          description: Viagem criada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  viagem_id:
+                    type: integer
+                    example: 1
+                  mensagem:
+                    type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /viagem/{viagem_id}:
+    get:
+      tags: [Viagens]
+      summary: Detalhes da viagem
+      description: Retorna dados da viagem incluindo lista de paradas.
+      parameters:
+        - name: viagem_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Detalhes da viagem com paradas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ViagemComParadas"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /viagem/{viagem_id}/parada:
+    post:
+      tags: [Viagens]
+      summary: Adicionar parada à viagem
+      parameters:
+        - name: viagem_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [local, duracao_minutos, ordem]
+              properties:
+                local:
+                  type: string
+                  example: "Sorocaba - SP"
+                duracao_minutos:
+                  type: integer
+                  example: 20
+                ordem:
+                  type: integer
+                  description: Posição da parada na sequência da viagem
+                  example: 1
+      responses:
+        "201":
+          description: Parada criada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  parada_id:
+                    type: integer
+                    example: 1
+                  mensagem:
+                    type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /viagem/{viagem_id}/parada/{parada_id}/fora:
+    get:
+      tags: [Embarque]
+      summary: Passageiros fora do ônibus
+      description: Lista IDs de passageiros que desembarcaram nesta parada e ainda não reembarcaram.
+      parameters:
+        - name: viagem_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+        - name: parada_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Lista de passageiros fora
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  passageiros_fora_do_onibus:
+                    type: array
+                    items:
+                      type: integer
+                    example: [2, 5]
+
+  # ── PARADAS ───────────────────────────────────────────────────
+
+  /parada/{parada_id}/chegada:
+    post:
+      tags: [Paradas]
+      summary: Registrar chegada do ônibus na parada
+      description: Inicia a contagem do tempo de parada. Chame quando o ônibus parar.
+      parameters:
+        - name: parada_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Chegada registrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Chegada registrada. Contagem da parada iniciada."
+
+  /parada/{parada_id}/status:
+    get:
+      tags: [Paradas]
+      summary: Status e tempo restante da parada
+      description: |
+        Retorna quanto tempo falta para a parada acabar e o status atual.
+
+        Status possíveis:
+        - `onibus_ainda_nao_chegou` — chegada não registrada ainda
+        - `aguardando` — dentro do tempo normal
+        - `alerta_retorno` — últimos 5 minutos, alertar passageiros
+        - `tempo_esgotado` — parada já deveria ter terminado
+      parameters:
+        - name: parada_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Status da parada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusParada"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # ── EMBARQUE (RECONHECIMENTO FACIAL) ──────────────────────────
+
+  /autenticar:
+    post:
+      tags: [Embarque]
+      summary: Validar embarque/desembarque por reconhecimento facial
+      description: |
+        Envia foto do passageiro para o serviço de reconhecimento facial.
+        Se reconhecido, registra o embarque ou desembarque automaticamente.
+
+        **Requer que `app_reconhecimento.py` esteja rodando na porta 5001.**
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [foto, viagem_id, tipo]
+              properties:
+                foto:
+                  type: string
+                  format: binary
+                  description: Foto do rosto do passageiro
+                viagem_id:
+                  type: string
+                  example: "1"
+                tipo:
+                  type: string
+                  enum: [entrada, saida]
+                  example: "entrada"
+                parada_id:
+                  type: string
+                  description: ID da parada atual (opcional para embarque inicial)
+                  example: "1"
+      responses:
+        "200":
+          description: Passageiro reconhecido e embarque registrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Acesso liberado! Bem-vindo."
+                  passageiro_id:
+                    type: integer
+                  tipo:
+                    type: string
+                  embarque_id:
+                    type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: Rosto não reconhecido
+        "503":
+          description: Serviço de reconhecimento facial indisponível
+
+# ── COMPONENTES ──────────────────────────────────────────────────
+
+components:
+  schemas:
+    Passageiro:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: "Ana Beatriz Souza"
+        cpf:
+          type: string
+          example: "529.982.247-25"
+        telefone:
+          type: string
+          example: "(11) 98765-4321"
+
+    Parada:
+      type: object
+      properties:
+        id:
+          type: integer
+        viagem_id:
+          type: integer
+        local:
+          type: string
+          example: "Sorocaba - SP"
+        duracao_minutos:
+          type: integer
+          example: 20
+        ordem:
+          type: integer
+          example: 1
+        horario_chegada:
+          type: string
+          nullable: true
+          example: "2026-08-10T10:30:00"
+
+    ViagemComParadas:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        origem:
+          type: string
+          example: "São Paulo - Terminal Tietê"
+        destino:
+          type: string
+          example: "Campo Grande - MS"
+        data_hora_saida:
+          type: string
+          example: "2026-08-10 08:00:00"
+        status:
+          type: string
+          example: "em_andamento"
+        paradas:
+          type: array
+          items:
+            $ref: "#/components/schemas/Parada"
+
+    StatusParada:
+      type: object
+      properties:
+        id:
+          type: integer
+        local:
+          type: string
+        duracao_minutos:
+          type: integer
+        status:
+          type: string
+          enum: [onibus_ainda_nao_chegou, aguardando, alerta_retorno, tempo_esgotado]
+        tempo_restante_minutos:
+          type: number
+          example: 12.5
+        horario_previsto_saida:
+          type: string
+          example: "2026-08-10T10:50:00"
+
+    Erro:
+      type: object
+      properties:
+        erro:
+          type: string
+          example: "descrição do erro em português"
+
+  responses:
+    BadRequest:
+      description: Campos obrigatórios ausentes ou requisição inválida
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erro"
+    UnprocessableEntity:
+      description: Dados inválidos (CPF, tamanho de campo, etc.)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erro"
+    Unauthorized:
+      description: Credenciais inválidas
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erro"
+    NotFound:
+      description: Recurso não encontrado
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erro"

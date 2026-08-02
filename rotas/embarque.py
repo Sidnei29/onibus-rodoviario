@@ -1,6 +1,9 @@
 # rotas/embarque.py
 from datetime import datetime
 from database.conexao import conectar
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def registrar_embarque(passageiro_id, viagem_id, parada_id, tipo, status_facial):
@@ -15,7 +18,21 @@ def registrar_embarque(passageiro_id, viagem_id, parada_id, tipo, status_facial)
     """, (passageiro_id, parada_id, viagem_id, tipo, datetime.now().isoformat(), status_facial))
     conexao.commit()
     embarque_id = cursor.lastrowid
+
+    # Busca nome do passageiro para o log
+    cursor.execute("SELECT nome FROM passageiro WHERE id = ?", (passageiro_id,))
+    linha = cursor.fetchone()
+    nome_passageiro = linha["nome"] if linha else str(passageiro_id)
     conexao.close()
+
+    logger.info(
+        "embarque_registrado",
+        extra={
+            "parada_id": parada_id,
+            "passageiro_nome": nome_passageiro,
+            "tipo": tipo,
+        }
+    )
     return embarque_id
 
 

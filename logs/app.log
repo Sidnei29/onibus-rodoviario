@@ -1,0 +1,146 @@
+{"timestamp": "2026-08-01T22:04:47", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/parada/1/chegada", "status": 200, "duration_ms": 17}
+{"timestamp": "2026-08-01T22:04:49", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/viagem/1/parada/1/fora", "status": 200, "duration_ms": 10}
+{"timestamp": "2026-08-01T22:04:49", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/parada/1/status", "status": 200, "duration_ms": 3}
+{"timestamp": "2026-08-01T22:04:51", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/parada/1/status", "status": 200, "duration_ms": 5}
+{"timestamp": "2026-08-01T22:04:52", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/viagem/1/parada/1/fora", "status": 200, "duration_ms": 10}
+{"timestamp": "2026-08-01T22:07:27", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 302, "duration_ms": 7}
+{"timestamp": "2026-08-01T22:07:27", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/", "status": 200, "duration_ms": 31}
+{"timestamp": "2026-08-01T22:07:36", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/", "status": 200, "duration_ms": 1}
+{"timestamp": "2026-08-01T22:09:59", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-01T22:09:59", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 30}
+{"timestamp": "2026-08-01T22:25:18", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-01T22:25:18", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 50}
+{"timestamp": "2026-08-01T22:25:39", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-01T22:25:39", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 8}
+{"timestamp": "2026-08-01T22:38:34", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-01T22:38:34", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 365}
+{"timestamp": "2026-08-01T22:52:27", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-01T22:52:27", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 66}
+{"timestamp": "2026-08-01T22:52:53", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-01T22:52:53", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 24}
+{"timestamp": "2026-08-01T22:52:59", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/", "status": 200, "duration_ms": 5}
+{"timestamp": "2026-08-01T22:53:20", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 302, "duration_ms": 276}
+{"timestamp": "2026-08-01T22:53:20", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 200, "duration_ms": 14}
+{"timestamp": "2026-08-01T22:53:27", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/parada/1/chegada", "status": 200, "duration_ms": 11}
+{"timestamp": "2026-08-01T22:53:29", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/parada/1/status", "status": 200, "duration_ms": 13}
+{"timestamp": "2026-08-01T22:53:29", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/viagem/1/parada/1/fora", "status": 200, "duration_ms": 16}
+{"timestamp": "2026-08-01T22:53:34", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/parada/1/status", "status": 200, "duration_ms": 4}
+{"timestamp": "2026-08-01T22:53:34", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/viagem/1/parada/1/fora", "status": 200, "duration_ms": 28}
+{"timestamp": "2026-08-02T08:57:50", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 302, "duration_ms": 13}
+{"timestamp": "2026-08-02T08:57:50", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/", "status": 200, "duration_ms": 7}
+{"timestamp": "2026-08-02T08:58:30", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-02T08:58:30", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 126}
+{"timestamp": "2026-08-02T09:02:19", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-02T09:02:19", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 6}
+{"timestamp": "2026-08-02T09:02:54", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-02T09:02:54", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 6}
+{"timestamp": "2026-08-02T09:03:21", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-02T09:03:21", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 8}
+{"timestamp": "2026-08-02T09:03:42", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-02T09:03:42", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 341}
+{"timestamp": "2026-08-02T09:04:18", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-02T09:04:18", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-02T09:04:18", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 45}
+{"timestamp": "2026-08-02T09:04:18", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 22}
+{"timestamp": "2026-08-02T09:08:31", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-02T09:08:31", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 7}
+{"timestamp": "2026-08-02T09:10:26", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 302, "duration_ms": 268}
+{"timestamp": "2026-08-02T09:10:26", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 200, "duration_ms": 2}
+{"timestamp": "2026-08-02T09:10:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/parada/1/chegada", "status": 200, "duration_ms": 48}
+{"timestamp": "2026-08-02T09:10:37", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/parada/1/status", "status": 200, "duration_ms": 29}
+{"timestamp": "2026-08-02T09:10:37", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/viagem/1/parada/1/fora", "status": 200, "duration_ms": 37}
+{"timestamp": "2026-08-02T09:13:36", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/viagem/1/parada/1/fora", "status": 200, "duration_ms": 24}
+{"timestamp": "2026-08-02T09:13:36", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/parada/1/status", "status": 200, "duration_ms": 26}
+{"timestamp": "2026-08-02T09:28:45", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 302, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:28:45", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/", "status": 200, "duration_ms": 434}
+{"timestamp": "2026-08-02T09:28:45", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-02T09:28:45", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 2}
+{"timestamp": "2026-08-02T09:28:49", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-02T09:28:49", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 1205}
+{"timestamp": "2026-08-02T09:28:50", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "codigo_2fa_invalido"}
+{"timestamp": "2026-08-02T09:28:50", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 542}
+{"timestamp": "2026-08-02T09:28:51", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 302, "duration_ms": 432}
+{"timestamp": "2026-08-02T09:28:52", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 302, "duration_ms": 428}
+{"timestamp": "2026-08-02T09:28:52", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 200, "duration_ms": 104}
+{"timestamp": "2026-08-02T09:28:55", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 302, "duration_ms": 2140}
+{"timestamp": "2026-08-02T09:28:55", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/logout", "status": 302, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:28:55", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 302, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:28:57", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 302, "duration_ms": 573}
+{"timestamp": "2026-08-02T09:28:57", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 200, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:28:57", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/passageiro/cadastrar", "status": 422, "duration_ms": 4}
+{"timestamp": "2026-08-02T09:28:58", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/passageiro/cadastrar", "status": 400, "duration_ms": 66}
+{"timestamp": "2026-08-02T09:28:59", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/passageiro/cadastrar", "status": 422, "duration_ms": 7}
+{"timestamp": "2026-08-02T09:28:59", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/passageiro/cadastrar", "status": 422, "duration_ms": 2}
+{"timestamp": "2026-08-02T09:28:59", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/passageiro/listar", "status": 200, "duration_ms": 1}
+{"timestamp": "2026-08-02T09:29:00", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem", "status": 201, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:29:00", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem", "status": 400, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:29:00", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem", "status": 201, "duration_ms": 1}
+{"timestamp": "2026-08-02T09:29:00", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/viagem/99999", "status": 404, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:29:00", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem", "status": 201, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:29:00", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem/99999/parada", "status": 404, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:29:00", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem", "status": 201, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:30:10", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 302, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:30:10", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/", "status": 200, "duration_ms": 8}
+{"timestamp": "2026-08-02T09:30:11", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-02T09:30:11", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 2}
+{"timestamp": "2026-08-02T09:30:11", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-02T09:30:11", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 288}
+{"timestamp": "2026-08-02T09:30:12", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "codigo_2fa_invalido"}
+{"timestamp": "2026-08-02T09:30:12", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 312}
+{"timestamp": "2026-08-02T09:30:13", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 302, "duration_ms": 289}
+{"timestamp": "2026-08-02T09:30:13", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 302, "duration_ms": 293}
+{"timestamp": "2026-08-02T09:30:13", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 200, "duration_ms": 9}
+{"timestamp": "2026-08-02T09:30:14", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 302, "duration_ms": 257}
+{"timestamp": "2026-08-02T09:30:14", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/logout", "status": 302, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:30:14", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 302, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:30:14", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 302, "duration_ms": 276}
+{"timestamp": "2026-08-02T09:30:14", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 200, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:30:14", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/passageiro/cadastrar", "status": 422, "duration_ms": 5}
+{"timestamp": "2026-08-02T09:30:15", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/passageiro/cadastrar", "status": 400, "duration_ms": 30}
+{"timestamp": "2026-08-02T09:30:15", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/passageiro/cadastrar", "status": 422, "duration_ms": 2}
+{"timestamp": "2026-08-02T09:30:15", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/passageiro/cadastrar", "status": 422, "duration_ms": 3}
+{"timestamp": "2026-08-02T09:30:15", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/passageiro/listar", "status": 200, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:30:15", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem", "status": 201, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:30:15", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem", "status": 400, "duration_ms": 1}
+{"timestamp": "2026-08-02T09:30:15", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem", "status": 201, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:30:15", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/viagem/1", "status": 200, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:30:15", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/viagem/99999", "status": 404, "duration_ms": 10}
+{"timestamp": "2026-08-02T09:30:15", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem", "status": 201, "duration_ms": 31}
+{"timestamp": "2026-08-02T09:30:15", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem/1/parada", "status": 201, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:30:15", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem/99999/parada", "status": 404, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:30:15", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem", "status": 201, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:30:15", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem/1/parada", "status": 201, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:30:15", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/viagem/1", "status": 200, "duration_ms": 1}
+{"timestamp": "2026-08-02T09:31:28", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 302, "duration_ms": 1}
+{"timestamp": "2026-08-02T09:31:28", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/", "status": 200, "duration_ms": 9}
+{"timestamp": "2026-08-02T09:31:28", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-02T09:31:28", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 2}
+{"timestamp": "2026-08-02T09:31:29", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "usuario_ou_senha_invalidos"}
+{"timestamp": "2026-08-02T09:31:29", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 405}
+{"timestamp": "2026-08-02T09:31:30", "level": "WARNING", "module": "app", "message": "falha_autenticacao", "taskName": null, "ip_cliente": "127.0.0.1", "motivo": "codigo_2fa_invalido"}
+{"timestamp": "2026-08-02T09:31:30", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 401, "duration_ms": 320}
+{"timestamp": "2026-08-02T09:31:31", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 302, "duration_ms": 303}
+{"timestamp": "2026-08-02T09:31:31", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 302, "duration_ms": 256}
+{"timestamp": "2026-08-02T09:31:31", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 200, "duration_ms": 11}
+{"timestamp": "2026-08-02T09:31:32", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 302, "duration_ms": 259}
+{"timestamp": "2026-08-02T09:31:32", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/logout", "status": 302, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:31:32", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 302, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:31:32", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/login", "status": 302, "duration_ms": 271}
+{"timestamp": "2026-08-02T09:31:32", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/painel", "status": 200, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/passageiro/cadastrar", "status": 422, "duration_ms": 2}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/passageiro/cadastrar", "status": 400, "duration_ms": 2}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/passageiro/cadastrar", "status": 422, "duration_ms": 9}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/passageiro/cadastrar", "status": 422, "duration_ms": 13}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/passageiro/listar", "status": 200, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem", "status": 201, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem", "status": 400, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem", "status": 201, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/viagem/1", "status": 200, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/viagem/99999", "status": 404, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem", "status": 201, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem/1/parada", "status": 201, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem/99999/parada", "status": 404, "duration_ms": 7}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem", "status": 201, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "POST", "route": "/viagem/1/parada", "status": 201, "duration_ms": 0}
+{"timestamp": "2026-08-02T09:31:33", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/viagem/1", "status": 200, "duration_ms": 1}
+{"timestamp": "2026-08-02T09:41:16", "level": "INFO", "module": "app", "message": "requisicao", "taskName": null, "method": "GET", "route": "/health", "status": 200, "duration_ms": 49}

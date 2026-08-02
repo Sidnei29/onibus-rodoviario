@@ -1,24 +1,86 @@
+from rotas.passageiro import criar_passageiro, buscar_passageiro_por_cpf, listar_passageiros
 from dotenv import load_dotenv
 import os
-load_dotenv()  # carrega as variáveis do arquivo .env
+load_dotenv()
 from rotas.viagem import criar_viagem, criar_parada, listar_paradas, buscar_viagem, registrar_chegada_parada, status_parada
 from rotas.auth import (
     criar_motorista, buscar_motorista_por_usuario, verificar_senha,
     verificar_codigo_totp, confirmar_totp, gerar_uri_qrcode
 )
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, render_template, session, redirect, url_for
 from rotas.embarque import registrar_embarque, passageiros_fora_do_onibus
-from flask import Flask, request, jsonify
 import requests
+from utils.auth_middleware import login_required
+from utils.validators import validar_cpf, validar_campos_obrigatorios
+from utils.error_handlers import registrar_handlers
+from utils.logger import setup_logger
+from flask_swagger_ui import get_swaggerui_blueprint
+from flask_cors import CORS
+import time
 from werkzeug.utils import secure_filename
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
+from datetime import timedelta
 import qrcode
 import io
 import base64
 
 app = Flask(__name__)
-app.secret_key = os.getenv("FLASK_SECRET_KEY", "chave-padrao-insegura-trocar")
+
+_secret_key = os.getenv("FLASK_SECRET_KEY")
+if not _secret_key:
+    raise RuntimeError(
+        "FLASK_SECRET_KEY não definida. Defina essa variável de ambiente antes de iniciar o servidor.\n"
+        "Exemplo: export FLASK_SECRET_KEY=$(python -c \"import secrets; print(secrets.token_hex(32))\")"
+    )
+app.secret_key = _secret_key
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=8)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+registrar_handlers(app)
+setup_logger(app)
+
+# CORS — permite que o app .NET MAUI e outros clientes móveis/web consumam a API
+# Rotas de API liberadas para qualquer origem; painel HTML restrito
+_cors_origins = os.getenv("CORS_ORIGINS", "*")
+CORS(app, resources={
+    r"/autenticar":            {"origins": _cors_origins},
+    r"/passageiro/*":          {"origins": _cors_origins},
+    r"/viagem/*":              {"origins": _cors_origins},
+    r"/viagem":                {"origins": _cors_origins},
+    r"/parada/*":              {"origins": _cors_origins},
+    r"/motorista/login":       {"origins": _cors_origins},
+    r"/health":                {"origins": "*"},
+}, supports_credentials=False)
+
+# ── Swagger UI (/docs) ──────────────────────────────────────────
+swaggerui = get_swaggerui_blueprint(
+    "/docs",
+    "/static/openapi.yaml",
+    config={"app_name": "Sistema Ônibus Rodoviário — API"},
+)
+app.register_blueprint(swaggerui, url_prefix="/docs")
+
+
+@app.before_request
+def _iniciar_timer():
+    request._start_time = time.time()
+
+
+@app.after_request
+def _log_requisicao(response):
+    duracao_ms = round((time.time() - getattr(request, "_start_time", time.time())) * 1000)
+    app.logger.info(
+        "requisicao",
+        extra={
+            "method": request.method,
+            "route": request.path,
+            "status": response.status_code,
+            "duration_ms": duracao_ms,
+        }
+    )
+    return response
 # Configuração do Rate Limiting: limite geral por IP
 limiter = Limiter(
     get_remote_address,
@@ -27,7 +89,115 @@ limiter = Limiter(
 )
 
 
+# ---------------------- LOGIN E APRESENTAÇÃO ----------------------
+
+@app.route("/", methods=["GET"])
+def login_page():
+    if "motorista_id" in session:
+        return redirect(url_for("painel_motorista"))
+    return render_template("login.html", erro=None)
+
+
+@app.route("/login", methods=["POST"])
+@limiter.limit("5 per minute")
+@limiter.limit("20 per hour")
+def fazer_login():
+    usuario = request.form.get("usuario", "").strip()
+    senha = request.form.get("senha", "")
+    codigo = request.form.get("codigo", "").strip()
+
+    ERRO_GENERICO = "Usuário, senha ou código 2FA inválidos."
+
+    motorista = buscar_motorista_por_usuario(usuario)
+    if not motorista or not verificar_senha(motorista, senha):
+        app.logger.warning(
+            "falha_autenticacao",
+            extra={"ip_cliente": request.remote_addr, "motivo": "usuario_ou_senha_invalidos"}
+        )
+        return render_template("login.html", erro=ERRO_GENERICO), 401
+
+    # 2FA sempre obrigatório se confirmado; bloqueia acesso se ainda não configurado
+    if not motorista["totp_confirmado"]:
+        app.logger.warning(
+            "falha_autenticacao",
+            extra={"ip_cliente": request.remote_addr, "motivo": "2fa_nao_configurado"}
+        )
+        return render_template("login.html", erro="2FA não configurado. Configure antes de acessar o painel."), 403
+
+    if not codigo or not verificar_codigo_totp(motorista["totp_secret"], codigo):
+        app.logger.warning(
+            "falha_autenticacao",
+            extra={"ip_cliente": request.remote_addr, "motivo": "codigo_2fa_invalido"}
+        )
+        return render_template("login.html", erro=ERRO_GENERICO), 401
+
+    session.permanent = True
+    session["motorista_id"] = motorista["id"]
+    session["motorista_nome"] = motorista["nome"]
+    return redirect(url_for("painel_motorista"))
+
+
 # ---------------------- RECONHECIMENTO FACIAL (PASSAGEIRO) ----------------------
+@app.route("/passageiro/cadastrar", methods=["POST"])
+@limiter.limit("10 per hour")
+def cadastrar_passageiro():
+    """
+    Cadastra um passageiro novo, com nome, CPF, telefone e foto de referência.
+    A foto é salva na pasta 'usuarios/', nomeada com o ID do passageiro,
+    e o serviço de reconhecimento facial é avisado para recarregar.
+    """
+    nome = request.form.get('nome')
+    cpf = request.form.get('cpf')
+    telefone = request.form.get('telefone')
+    foto = request.files.get('foto')
+
+    if not nome or not cpf or not foto:
+        return jsonify({"erro": "campos obrigatórios: nome, cpf, foto"}), 400
+
+    if not foto.content_type.startswith('image/'):
+        return jsonify({"erro": "o arquivo enviado não é uma imagem válida"}), 400
+
+    if len(nome) > 120:
+        return jsonify({"erro": "Campo 'nome' excede 120 caracteres"}), 422
+
+    if telefone and len(telefone) > 20:
+        return jsonify({"erro": "Campo 'telefone' excede 20 caracteres"}), 422
+
+    if not validar_cpf(cpf):
+        return jsonify({"erro": "CPF inválido: formato ou dígitos verificadores incorretos"}), 422
+
+    if buscar_passageiro_por_cpf(cpf):
+        return jsonify({"erro": "já existe um passageiro cadastrado com esse CPF"}), 400
+
+    # Cadastra primeiro sem a foto, para obter o ID gerado
+    passageiro_id = criar_passageiro(nome, cpf, telefone, foto_referencia="")
+
+    # Salva a foto usando o ID do passageiro como nome do arquivo
+    caminho_foto = f"usuarios/{passageiro_id}.jpg"
+    foto.save(caminho_foto)
+
+    # Atualiza o registro com o caminho da foto salva
+    conexao = __import__('database.conexao', fromlist=['conectar']).conectar()
+    cursor = conexao.cursor()
+    cursor.execute("UPDATE passageiro SET foto_referencia = ? WHERE id = ?", (caminho_foto, passageiro_id))
+    conexao.commit()
+    conexao.close()
+
+    # Avisa o serviço de reconhecimento facial para recarregar as fotos
+    try:
+        requests.post("http://localhost:5001/recarregar")
+    except requests.RequestException:
+        pass  # o cadastro já foi salvo; a recarga pode ser feita manualmente depois
+
+    return jsonify({
+        "passageiro_id": passageiro_id,
+        "mensagem": "Passageiro cadastrado com sucesso."
+    }), 201
+
+
+@app.route("/passageiro/listar", methods=["GET"])
+def listar_passageiros_rota():
+    return jsonify(listar_passageiros())
 
 @app.route('/autenticar', methods=['POST'])
 @limiter.limit("5 per minute")  # evita força bruta no reconhecimento facial
@@ -77,12 +247,15 @@ def autenticar():
             })
         else:
             return jsonify({'mensagem': 'Rosto não reconhecido.'}), 401
+    except requests.exceptions.ConnectionError:
+        return jsonify({'erro': 'Serviço de reconhecimento facial indisponível.'}), 503
     except requests.RequestException as e:
         return jsonify({'erro': f'Falha na comunicação com o serviço externo: {str(e)}'}), 500
 
 
 # ---------------------- VIAGENS E PARADAS ----------------------
 @app.route("/painel")
+@login_required
 def painel_motorista():
     return render_template("painel_motorista.html")
 
@@ -231,7 +404,36 @@ def login_motorista():
     if not verificar_codigo_totp(motorista["totp_secret"], dados["codigo"]):
         return jsonify({"erro": "código 2FA inválido"}), 401
 
+    session.permanent = True
+    session["motorista_id"] = motorista["id"]
+    session["motorista_nome"] = motorista["nome"]
     return jsonify({"mensagem": f"Login realizado com sucesso. Bem-vindo, {motorista['nome']}!"})
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login_page"))
+
+
+@app.route("/health")
+def health_check():
+    """Health check para Render, Railway e sistemas de monitoramento."""
+    from database.conexao import conectar
+    try:
+        con = conectar()
+        con.cursor().execute("SELECT 1")
+        con.close()
+        db_status = "ok"
+    except Exception:
+        db_status = "error"
+
+    status = "ok" if db_status == "ok" else "degraded"
+    return jsonify({
+        "status": status,
+        "banco": db_status,
+        "versao": "1.0.0"
+    }), 200 if status == "ok" else 503
 
 
 # ---------------------- TRATAMENTO DE ERRO DE RATE LIMIT ----------------------
@@ -242,4 +444,6 @@ def limite_excedido(e):
 
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    debug = os.getenv("FLASK_DEBUG", "True").lower() not in ("false", "0", "no")
+    port = int(os.getenv("PORT", 5000))
+    app.run(debug=debug, port=port)

@@ -153,3 +153,59 @@ Painel do motorista disponível em: `http://127.0.0.1:5000/painel`
 ---
 
 Projeto desenvolvido como parte do curso técnico em Informática — IFSP Campus São José do Rio Preto.
+
+---
+
+## Dados de Demonstração
+
+Para popular o banco com dados fictícios prontos para apresentação:
+
+```bash
+python seed_demo.py
+```
+
+Isso cria:
+- 2 viagens (SP → Campo Grande, SP → Foz do Iguaçu) com 3 paradas cada
+- 5 passageiros fictícios com CPFs válidos
+- 1 motorista de demonstração
+
+**Credenciais do motorista demo:**
+- Usuário: `demo`
+- Senha: `demo123`
+- 2FA: desabilitado
+
+O script é idempotente — pode ser executado várias vezes sem duplicar dados.
+
+---
+
+## Deploy no Render (gratuito)
+
+1. Faça fork ou push do projeto para o GitHub
+
+2. Acesse [render.com](https://render.com) e crie uma conta
+
+3. Clique em **New → Web Service** e conecte seu repositório
+
+4. Render detecta o `Procfile` automaticamente. Confirme:
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `gunicorn app:app -c gunicorn.conf.py`
+
+5. Em **Environment Variables**, adicione:
+   - `FLASK_SECRET_KEY` → gere com `python -c "import secrets; print(secrets.token_hex(32))"`
+   - `FLASK_DEBUG` → `False`
+
+6. Clique em **Create Web Service**
+
+O link público ficará disponível em `https://nome-do-servico.onrender.com`
+
+> **Nota:** O plano gratuito do Render hiberna após 15 min de inatividade. O primeiro acesso pode demorar ~30 segundos para acordar o serviço.
+
+---
+
+## Executar com Gunicorn (produção local)
+
+```bash
+gunicorn app:app -c gunicorn.conf.py
+```
+
+O número de workers é calculado automaticamente como `(2 × CPUs) + 1`.

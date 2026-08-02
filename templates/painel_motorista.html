@@ -82,6 +82,13 @@
 <body>
 
     <h1>🚌 Painel do Motorista</h1>
+    {% if session.motorista_nome %}
+    <p style="text-align:center; color:#aaa; margin-top:-10px; margin-bottom:10px;">
+        Bem-vindo, <strong style="color:#f39c12;">{{ session.motorista_nome }}</strong>
+        &nbsp;|&nbsp;
+        <a href="/logout" style="color:#e74c3c; font-size:13px;">Sair</a>
+    </p>
+    {% endif %}
 
     <div class="card">
         <label>ID da Viagem</label>
