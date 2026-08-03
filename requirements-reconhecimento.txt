@@ -1,0 +1,6 @@
+flask
+gunicorn==21.2.0
+dlib-bin
+face_recognition
+opencv-python-headless
+numpy

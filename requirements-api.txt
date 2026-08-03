@@ -1,0 +1,11 @@
+flask
+requests
+werkzeug
+flask-limiter
+pyotp
+qrcode
+python-dotenv
+gunicorn==21.2.0
+flask-swagger-ui==5.32.11
+flask-cors==6.0.5
+psycopg2-binary==2.9.9
